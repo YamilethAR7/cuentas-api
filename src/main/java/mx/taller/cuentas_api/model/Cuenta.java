@@ -2,6 +2,7 @@ package mx.taller.cuentas_api.model;
 
 import java.math.BigDecimal;
 
+import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
 
 public class Cuenta {
@@ -11,11 +12,12 @@ public class Cuenta {
     private BigDecimal saldo;
     private String titular;
 
+    public Cuenta(String numero, String titular, BigDecimal saldo) {
+        if (titular == null || titular.trim().isEmpty()) {
+            throw new DatoInvalidoException("El titular es obligatorio");
+        }
 
-
-
-public Cuenta(String numero, String titular, BigDecimal saldo) {        
-    this.numero = numero;
+        this.numero = numero;
         this.saldo = saldo;
         this.titular = titular;
     }

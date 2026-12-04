@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
 
 public class CuentaTest {
@@ -26,6 +27,19 @@ public class CuentaTest {
     public void crearCuenta() {
         assertEquals("1000000", cuenta.getNumero());
         assertNull(cuenta.getId());
+    }
+
+    @Test
+    @DisplayName("Ciclo 2 R1: el titular es obligatorio")
+    void titularEsObligatorio() {
+        assertThrows(
+            DatoInvalidoException.class,
+            () -> new Cuenta(
+                "1000001",
+                " ",
+                new BigDecimal("100.00")
+            )
+        );
     }
 
     @Test
