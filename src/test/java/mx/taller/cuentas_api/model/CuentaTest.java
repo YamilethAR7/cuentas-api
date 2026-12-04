@@ -1,0 +1,41 @@
+package mx.taller.cuentas_api.model;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import mx.taller.cuentas_api.exception.SaldoInsufienteException;
+
+public class CuentaTest {
+
+    private Cuenta cuenta;
+
+    @BeforeEach
+    void preparar() {
+        cuenta = new Cuenta("1000000", "Rocio Juarez", new BigDecimal("100.00"));
+    }
+
+    @Test
+    @DisplayName("Ciclo 1: guarda el número y nace sin id")
+    public void crearCuenta() {
+        assertEquals("1000000", cuenta.getNumero());
+        assertNull(cuenta.getId());
+    }
+
+    @Test
+    @DisplayName("Ciclo 8 R3: saldo insuficiente")
+    public void cargarMasQueElSaldoInsuficiente() {
+        assertThrows(
+            SaldoInsufienteException.class,
+            () -> cuenta.cargar(new BigDecimal("100.01"))
+        );
+
+        assertEquals(0, cuenta.getSaldo().compareTo(new BigDecimal("100.00")));
+    }
+}
