@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
+import mx.taller.cuentas_api.util.MontoUtil;
 
 public class Cuenta {
 
@@ -22,15 +23,13 @@ public class Cuenta {
         this.titular = titular;
     }
 
+    public void abonar(BigDecimal monto) {
+        MontoUtil.validarPositivo(monto);
+        saldo = saldo.add(monto);
+    }
+
     public void cargar(BigDecimal monto) {
-        if (monto == null) {
-            throw new IllegalArgumentException("El monto no puede ser nulo");
-        }
-
-        if (monto.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("El monto debe ser mayor que cero");
-        }
-
+        MontoUtil.validarPositivo(monto);
         if (saldo.compareTo(monto) < 0) {
             throw new SaldoInsufienteException("El saldo es insuficiente");
         }
