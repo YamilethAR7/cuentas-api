@@ -6,7 +6,7 @@ import lombok.Getter;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.MontoInvalidoException;
-import mx.taller.cuentas_api.exception.SaldoInsufienteException;
+import mx.taller.cuentas_api.exception.SaldoInsuficienteException;
 import mx.taller.cuentas_api.util.MontoUtil;
 import mx.taller.cuentas_api.enums.EstatusCuenta;
 
@@ -46,7 +46,7 @@ public class Cuenta {
         MontoUtil.validarPositivo(monto);
 
         if (saldo.compareTo(monto) < 0) {
-            throw new SaldoInsufienteException("El saldo es insuficiente");
+            throw new SaldoInsuficienteException("El saldo es insuficiente");
         }
 
         saldo = saldo.subtract(monto);
