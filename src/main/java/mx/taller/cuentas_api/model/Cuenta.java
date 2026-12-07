@@ -51,4 +51,8 @@ public class Cuenta {
 
         saldo = saldo.subtract(monto);
     }
+
+    public void bloquear() {
+        estatus = EstatusCuenta.BLOQUEADA;
+    }
 }
