@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
+import mx.taller.cuentas_api.exception.MontoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
 import mx.taller.cuentas_api.enums.EstatusCuenta;
 
@@ -29,7 +30,7 @@ public class CuentaTest {
     }
 
     @Test
-    @DisplayName("Ciclo 1: guarda número, titular, saldo inicial y nace sin id")
+    @DisplayName("La cuenta guarda sus datos iniciales y nace sin id")
     public void crearCuenta() {
         assertAll(
             () -> assertEquals("1000000000", cuenta.getNumero()),
@@ -40,28 +41,42 @@ public class CuentaTest {
     }
 
     @Test
-@DisplayName("Ciclo 2 R1: el titular vacío o nulo es inválido")
-void titularEsObligatorio() {
-    assertAll(
-        () -> assertThrows(
-            DatoInvalidoException.class,
-            () -> new Cuenta("1000000000", "",
-                new BigDecimal("100.00"))
-        ),
-        () -> assertThrows(
-            DatoInvalidoException.class,
-            () -> new Cuenta("1000000000", "  ",
-                new BigDecimal("100.00"))
-        ),
-        () -> assertThrows(
-            DatoInvalidoException.class,
-            () -> new Cuenta("1000000000", null,
-                new BigDecimal("100.00"))
-        )
-    );
-}
+    @DisplayName("El titular vacío o nulo es inválido")
+    void titularEsObligatorio() {
+        assertAll(
+            () -> assertThrows(
+                DatoInvalidoException.class,
+                () -> new Cuenta("1000000000", "",
+                    new BigDecimal("100.00"))
+            ),
+            () -> assertThrows(
+                DatoInvalidoException.class,
+                () -> new Cuenta("1000000000", "  ",
+                    new BigDecimal("100.00"))
+            ),
+            () -> assertThrows(
+                DatoInvalidoException.class,
+                () -> new Cuenta("1000000000", null,
+                    new BigDecimal("100.00"))
+            )
+        );
+    }
+
     @Test
-    @DisplayName("Ciclo 8 R3: saldo insuficiente")
+    @DisplayName("El saldo inicial no puede ser negativo")
+    void saldoInicialNegativoEsInvalido() {
+        assertThrows(
+            MontoInvalidoException.class,
+            () -> new Cuenta(
+                "1000000000",
+                "Ana López",
+                new BigDecimal("-1.00")
+            )
+        );
+    }
+
+    @Test
+    @DisplayName("Un cargo superior al saldo es rechazado y no modifica el saldo")
     public void cargarMasQueElSaldoInsuficiente() {
         assertThrows(
             SaldoInsufienteException.class,
@@ -72,7 +87,7 @@ void titularEsObligatorio() {
     }
 
     @Test
-    @DisplayName("Ciclo 9: toda cuenta nace activa")
+    @DisplayName("Toda cuenta nueva nace activa")
     void cuentaNaceActiva() {
         assertEquals(EstatusCuenta.ACTIVA, cuenta.getEstatus());
     }
