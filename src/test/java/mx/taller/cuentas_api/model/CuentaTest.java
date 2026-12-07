@@ -40,18 +40,26 @@ public class CuentaTest {
     }
 
     @Test
-    @DisplayName("Ciclo 2 R1: el titular es obligatorio")
-    void titularEsObligatorio() {
-        assertThrows(
+@DisplayName("Ciclo 2 R1: el titular vacío o nulo es inválido")
+void titularEsObligatorio() {
+    assertAll(
+        () -> assertThrows(
             DatoInvalidoException.class,
-            () -> new Cuenta(
-                "1000001",
-                " ",
-                new BigDecimal("100.00")
-            )
-        );
-    }
-
+            () -> new Cuenta("1000000000", "",
+                new BigDecimal("100.00"))
+        ),
+        () -> assertThrows(
+            DatoInvalidoException.class,
+            () -> new Cuenta("1000000000", "  ",
+                new BigDecimal("100.00"))
+        ),
+        () -> assertThrows(
+            DatoInvalidoException.class,
+            () -> new Cuenta("1000000000", null,
+                new BigDecimal("100.00"))
+        )
+    );
+}
     @Test
     @DisplayName("Ciclo 8 R3: saldo insuficiente")
     public void cargarMasQueElSaldoInsuficiente() {
