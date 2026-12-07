@@ -48,6 +48,10 @@ public class Cuenta {
     }
 
     public void cargar(BigDecimal monto) {
+        if (estatus == EstatusCuenta.BLOQUEADA) {
+            throw new CuentaBloqueadaException("La cuenta está bloqueada");
+        }
+
         MontoUtil.validarPositivo(monto);
 
         if (saldo.compareTo(monto) < 0) {
