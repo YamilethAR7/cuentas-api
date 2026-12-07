@@ -1,71 +1,94 @@
 package mx.taller.cuentas_api.model;
 
-import java.math.BigDecimal;
 
+import java.math.BigDecimal;
 import lombok.Getter;
 
+
+import mx.taller.cuentas_api.enums.EstatusCuenta;
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.MontoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsuficienteException;
 import mx.taller.cuentas_api.exception.CuentaBloqueadaException;
 import mx.taller.cuentas_api.util.MontoUtil;
-import mx.taller.cuentas_api.enums.EstatusCuenta;
+
 
 @Getter
 public class Cuenta {
 
+
     private Long id;
     private String numero;
-    private BigDecimal saldo;
     private String titular;
+    private BigDecimal saldo;
     private EstatusCuenta estatus = EstatusCuenta.ACTIVA;
 
-    public Cuenta(String numero, String titular, BigDecimal saldo) {
-        if (titular == null || titular.trim().isEmpty()) {
+
+    public Cuenta(String numero, String titular, BigDecimal saldoInicial) {
+
+
+        if (titular == null || titular.isBlank()) {
             throw new DatoInvalidoException("El titular es obligatorio");
         }
 
-        if (saldo.compareTo(BigDecimal.ZERO) < 0) {
+
+        if (saldoInicial.compareTo(BigDecimal.ZERO) < 0) {
             throw new MontoInvalidoException("El saldo inicial no puede ser negativo");
         }
 
+
         this.numero = numero;
-        this.saldo = saldo;
         this.titular = titular;
+        this.saldo = saldoInicial;
     }
+
 
     public void setId(Long id) {
         this.id = id;
     }
 
-    public void abonar(BigDecimal monto) {
-        if (estatus == EstatusCuenta.BLOQUEADA) {
-            throw new CuentaBloqueadaException("La cuenta está bloqueada");
-        }
 
+    public void abonar(BigDecimal monto) {
+        validarCuentaActiva();
         MontoUtil.validarPositivo(monto);
-        saldo = saldo.add(monto);
+        this.saldo = this.saldo.add(monto);
     }
+
 
     public void cargar(BigDecimal monto) {
-        if (estatus == EstatusCuenta.BLOQUEADA) {
-            throw new CuentaBloqueadaException("La cuenta está bloqueada");
-        }
-
+        validarCuentaActiva();
         MontoUtil.validarPositivo(monto);
 
-        if (saldo.compareTo(monto) < 0) {
-            throw new SaldoInsuficienteException("El saldo es insuficiente");
+
+        if (this.saldo.compareTo(monto) < 0) {
+            throw new SaldoInsuficienteException("Saldo insuficiente");
         }
 
-        saldo = saldo.subtract(monto);
+
+        this.saldo = this.saldo.subtract(monto);
     }
+
 
     public void bloquear() {
-        estatus = EstatusCuenta.BLOQUEADA;
+        this.estatus = EstatusCuenta.BLOQUEADA;
     }
 
+
     public void desbloquear() {
-        estatus = EstatusCuenta.ACTIVA;
+        this.estatus = EstatusCuenta.ACTIVA;
     }
+
+
+    private void validarCuentaActiva() {
+        if (this.estatus == EstatusCuenta.BLOQUEADA) {
+            throw new CuentaBloqueadaException("La cuenta esta bloqueada");
+        }
+    }
+  public void actualizarTitular(String titular) {
+        if (titular == null || titular.isBlank()) {
+            throw new DatoInvalidoException("El titular es obligatorio");
+        }
+
+    this.titular = titular;
+}
 }
