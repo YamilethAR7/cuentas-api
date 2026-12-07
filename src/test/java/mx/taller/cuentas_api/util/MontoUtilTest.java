@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.MontoInvalidoException;
+import mx.taller.cuentas_api.exception.ReglaNegocioException;
 
 class MontoUtilTest {
 
@@ -42,11 +43,21 @@ class MontoUtilTest {
     }
 
     @Test
-    @DisplayName("Un monto inválido es un dato inválido")
+    @DisplayName("Las excepciones de datos y montos inválidos son reglas de negocio")
     void montoInvalidoEsDatoInvalido() {
-        assertInstanceOf(
-            DatoInvalidoException.class,
-            new MontoInvalidoException("Monto inválido")
+        assertAll(
+            () -> assertInstanceOf(
+                DatoInvalidoException.class,
+                new MontoInvalidoException("Monto inválido")
+            ),
+            () -> assertInstanceOf(
+                ReglaNegocioException.class,
+                new DatoInvalidoException("Dato inválido")
+            ),
+            () -> assertInstanceOf(
+                ReglaNegocioException.class,
+                new MontoInvalidoException("Monto inválido")
+            )
         );
     }
 }
