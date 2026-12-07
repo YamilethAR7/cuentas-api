@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
+import mx.taller.cuentas_api.enums.EstatusCuenta;
 
 public class CuentaTest {
 
@@ -52,4 +53,10 @@ public class CuentaTest {
 
         assertEquals(0, cuenta.getSaldo().compareTo(new BigDecimal("100.00")));
     }
-}
+
+    @Test
+    @DisplayName("Ciclo 9: toda cuenta nace activa")
+    void cuentaNaceActiva() {
+        assertEquals(EstatusCuenta.ACTIVA, cuenta.getEstatus());
+    }
+} 
