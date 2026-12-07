@@ -95,4 +95,12 @@ public class CuentaTest {
     void cuentaNaceActiva() {
         assertEquals(EstatusCuenta.ACTIVA, cuenta.getEstatus());
     }
+
+    @Test
+    @DisplayName("Al bloquear una cuenta su estatus cambia a bloqueada")
+    void bloquearCuenta() {
+        cuenta.bloquear();
+
+        assertEquals(EstatusCuenta.BLOQUEADA, cuenta.getEstatus());
+    }
 }
