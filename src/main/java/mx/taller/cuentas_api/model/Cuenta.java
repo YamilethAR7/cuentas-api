@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import lombok.Getter;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
+import mx.taller.cuentas_api.exception.MontoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsufienteException;
 import mx.taller.cuentas_api.util.MontoUtil;
 import mx.taller.cuentas_api.enums.EstatusCuenta;
@@ -21,6 +22,10 @@ public class Cuenta {
     public Cuenta(String numero, String titular, BigDecimal saldo) {
         if (titular == null || titular.trim().isEmpty()) {
             throw new DatoInvalidoException("El titular es obligatorio");
+        }
+
+        if (saldo.compareTo(BigDecimal.ZERO) < 0) {
+            throw new MontoInvalidoException("El saldo inicial no puede ser negativo");
         }
 
         this.numero = numero;
