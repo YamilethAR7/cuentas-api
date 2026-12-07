@@ -103,4 +103,13 @@ public class CuentaTest {
 
         assertEquals(EstatusCuenta.BLOQUEADA, cuenta.getEstatus());
     }
+
+    @Test
+    @DisplayName("Al desbloquear una cuenta su estatus cambia a activa")
+    void desbloquearCuenta() {
+        cuenta.bloquear();
+        cuenta.desbloquear();
+
+        assertEquals(EstatusCuenta.ACTIVA, cuenta.getEstatus());
+    }
 }
