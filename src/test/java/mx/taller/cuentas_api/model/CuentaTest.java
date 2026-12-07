@@ -31,13 +31,20 @@ public class CuentaTest {
         );
     }
 
+    private void assertSaldo(String esperado) {
+        assertEquals(
+            0,
+            cuenta.getSaldo().compareTo(new BigDecimal(esperado))
+        );
+    }
+
     @Test
     @DisplayName("La cuenta guarda sus datos iniciales y nace sin id")
-    public void crearCuenta() {
+    void crearCuenta() {
         assertAll(
             () -> assertEquals("1000000000", cuenta.getNumero()),
             () -> assertEquals("Ana López", cuenta.getTitular()),
-            () -> assertEquals(0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))),
+            () -> assertSaldo("100.00"),
             () -> assertNull(cuenta.getId())
         );
     }
@@ -78,6 +85,78 @@ public class CuentaTest {
     }
 
     @Test
+    @DisplayName("Un abono incrementa el saldo")
+    void abonarIncrementaElSaldo() {
+        cuenta.abonar(new BigDecimal("50.00"));
+
+        assertSaldo("150.00");
+    }
+
+    @Test
+    @DisplayName("Un abono inválido no modifica el saldo")
+    void abonarMontoInvalidoNoModificaElSaldo() {
+        assertAll(
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.abonar(BigDecimal.ZERO)
+                );
+                assertSaldo("100.00");
+            },
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.abonar(new BigDecimal("-1.00"))
+                );
+                assertSaldo("100.00");
+            },
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.abonar(null)
+                );
+                assertSaldo("100.00");
+            }
+        );
+    }
+
+    @Test
+    @DisplayName("Un cargo disminuye el saldo")
+    void cargarRestaDelSaldo() {
+        cuenta.cargar(new BigDecimal("30.00"));
+
+        assertSaldo("70.00");
+    }
+
+    @Test
+    @DisplayName("Un cargo inválido no modifica el saldo")
+    void cargarMontoInvalidoNoModificaElSaldo() {
+        assertAll(
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.cargar(BigDecimal.ZERO)
+                );
+                assertSaldo("100.00");
+            },
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.cargar(new BigDecimal("-1.00"))
+                );
+                assertSaldo("100.00");
+            },
+            () -> {
+                assertThrows(
+                    MontoInvalidoException.class,
+                    () -> cuenta.cargar(null)
+                );
+                assertSaldo("100.00");
+            }
+        );
+    }
+
+    @Test
     @DisplayName("Un cargo superior al saldo es rechazado y no modifica el saldo")
     void cargarMasQueElSaldoInsuficiente() {
         assertAll(
@@ -85,9 +164,7 @@ public class CuentaTest {
                 SaldoInsuficienteException.class,
                 () -> cuenta.cargar(new BigDecimal("100.01"))
             ),
-            () -> assertEquals(
-                0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))
-            )
+            () -> assertSaldo("100.00")
         );
     }
 
@@ -124,9 +201,7 @@ public class CuentaTest {
                 CuentaBloqueadaException.class,
                 () -> cuenta.abonar(new BigDecimal("50.00"))
             ),
-            () -> assertEquals(
-                0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))
-            )
+            () -> assertSaldo("100.00")
         );
     }
 
@@ -140,9 +215,7 @@ public class CuentaTest {
                 CuentaBloqueadaException.class,
                 () -> cuenta.cargar(new BigDecimal("30.00"))
             ),
-            () -> assertEquals(
-                0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))
-            )
+            () -> assertSaldo("100.00")
         );
     }
 }
