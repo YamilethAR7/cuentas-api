@@ -129,4 +129,20 @@ public class CuentaTest {
             )
         );
     }
+
+    @Test
+    @DisplayName("Una cuenta bloqueada no acepta cargos y conserva su saldo")
+    void cuentaBloqueadaNoAceptaCargos() {
+        cuenta.bloquear();
+
+        assertAll(
+            () -> assertThrows(
+                CuentaBloqueadaException.class,
+                () -> cuenta.cargar(new BigDecimal("30.00"))
+            ),
+            () -> assertEquals(
+                0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))
+            )
+        );
+    }
 }
