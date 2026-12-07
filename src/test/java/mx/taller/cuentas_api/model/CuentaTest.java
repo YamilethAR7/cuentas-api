@@ -1,6 +1,7 @@
 package mx.taller.cuentas_api.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -20,14 +21,22 @@ public class CuentaTest {
 
     @BeforeEach
     void preparar() {
-        cuenta = new Cuenta("1000000", "Rocio Juarez", new BigDecimal("100.00"));
+        cuenta = new Cuenta(
+            "1000000000",
+            "Ana López",
+            new BigDecimal("100.00")
+        );
     }
 
     @Test
-    @DisplayName("Ciclo 1: guarda el número y nace sin id")
+    @DisplayName("Ciclo 1: guarda número, titular, saldo inicial y nace sin id")
     public void crearCuenta() {
-        assertEquals("1000000", cuenta.getNumero());
-        assertNull(cuenta.getId());
+        assertAll(
+            () -> assertEquals("1000000000", cuenta.getNumero()),
+            () -> assertEquals("Ana López", cuenta.getTitular()),
+            () -> assertEquals(0, cuenta.getSaldo().compareTo(new BigDecimal("100.00"))),
+            () -> assertNull(cuenta.getId())
+        );
     }
 
     @Test
@@ -59,4 +68,4 @@ public class CuentaTest {
     void cuentaNaceActiva() {
         assertEquals(EstatusCuenta.ACTIVA, cuenta.getEstatus());
     }
-} 
+}
