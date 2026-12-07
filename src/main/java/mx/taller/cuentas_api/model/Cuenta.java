@@ -7,6 +7,7 @@ import lombok.Getter;
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.exception.MontoInvalidoException;
 import mx.taller.cuentas_api.exception.SaldoInsuficienteException;
+import mx.taller.cuentas_api.exception.CuentaBloqueadaException;
 import mx.taller.cuentas_api.util.MontoUtil;
 import mx.taller.cuentas_api.enums.EstatusCuenta;
 
@@ -38,6 +39,10 @@ public class Cuenta {
     }
 
     public void abonar(BigDecimal monto) {
+        if (estatus == EstatusCuenta.BLOQUEADA) {
+            throw new CuentaBloqueadaException("La cuenta está bloqueada");
+        }
+
         MontoUtil.validarPositivo(monto);
         saldo = saldo.add(monto);
     }
