@@ -5,15 +5,33 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import cuentas_api.service.NumeroCuentasService;
 import mx.taller.cuentas_api.model.Cuenta;
+import mx.taller.cuentas_api.repository.CuentaRepository;
 import mx.taller.cuentas_api.service.CuentaService;
 
 @Service
 public class CuentaServiceImpl implements CuentaService {
 
+    private final CuentaRepository repository;
+    private final NumeroCuentasService numeroService;
+
+    public CuentaServiceImpl(
+            CuentaRepository repository,
+            NumeroCuentasService numeroService) {
+
+        this.repository = repository;
+        this.numeroService = numeroService;
+    }
+
     @Override
     public Cuenta abrir(String titular, BigDecimal saldoInicial) {
-        throw new UnsupportedOperationException("Pendiente: abrir");
+
+        String numero = numeroService.siguiente();
+
+        Cuenta cuenta = new Cuenta(numero, titular, saldoInicial);
+
+        return repository.save(cuenta);
     }
 
     @Override

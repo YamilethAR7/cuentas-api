@@ -2,18 +2,23 @@ package mx.taller.cuentas_api.service.impl;
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
 
+import cuentas_api.service.impl.NumeroCuentaServiceImpl;
 import mx.taller.cuentas_api.model.Cuenta;
-
-import static org.junit.jupiter.api.Assertions.*;
+import mx.taller.cuentas_api.repository.CuentaInMemoryRepository;
 
 class CuentaServiceImplTest {
 
     @Test
     void debeAbrirCuenta() {
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl();
+        CuentaServiceImpl servicio = new CuentaServiceImpl(
+            new CuentaInMemoryRepository(),
+            new NumeroCuentaServiceImpl()
+        );
 
         Cuenta cuenta = servicio.abrir(
             "Ana López",
