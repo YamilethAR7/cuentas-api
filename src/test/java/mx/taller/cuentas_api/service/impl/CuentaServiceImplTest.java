@@ -30,4 +30,23 @@ class CuentaServiceImplTest {
         assertEquals("Ana López", cuenta.getTitular());
         assertEquals(new BigDecimal("100.00"), cuenta.getSaldo());
     }
+
+    @Test
+    void debeConsultarCuenta() {
+
+        CuentaServiceImpl servicio = new CuentaServiceImpl(
+            new CuentaInMemoryRepository(),
+            new NumeroCuentaServiceImpl()
+        );
+
+        Cuenta creada = servicio.abrir(
+            "Ana López",
+            new BigDecimal("100.00")
+        );
+
+        Cuenta encontrada = servicio.consultar(creada.getId());
+
+        assertEquals(creada.getId(), encontrada.getId());
+        assertEquals("Ana López", encontrada.getTitular());
+    }
 }
