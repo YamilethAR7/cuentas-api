@@ -34,10 +34,14 @@ public class CuentaServiceImpl implements CuentaService {
         return repository.save(cuenta);
     }
 
-    @Override
-    public Cuenta consultar(Long id) {
-        throw new UnsupportedOperationException("Pendiente: consultar");
-    }
+   @Override
+public Cuenta consultar(Long id) {
+    return repository.findById(id).orElseThrow(
+        () -> new java.util.NoSuchElementException(
+            "Cuenta no encontrada: " + id
+        )
+    );
+}
 
     @Override
     public List<Cuenta> listar() {
