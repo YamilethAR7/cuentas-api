@@ -49,4 +49,17 @@ class CuentaServiceImplTest {
         assertEquals(creada.getId(), encontrada.getId());
         assertEquals("Ana López", encontrada.getTitular());
     }
+    @Test
+void debeListarCuentas() {
+
+    CuentaServiceImpl servicio = new CuentaServiceImpl(
+        new CuentaInMemoryRepository(),
+        new NumeroCuentaServiceImpl()
+    );
+
+    servicio.abrir("Ana López", new BigDecimal("100.00"));
+    servicio.abrir("María García", new BigDecimal("200.00"));
+
+    assertEquals(2, servicio.listar().size());
+}
 }
