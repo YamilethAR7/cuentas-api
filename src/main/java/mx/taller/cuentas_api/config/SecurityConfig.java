@@ -2,7 +2,7 @@ package mx.taller.cuentas_api.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
+import static org.springframework.security.config.Customizer.withDefaults;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -13,15 +13,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
-        http
-            .csrf(Customizer.withDefaults())
-            .exceptionHandling(ex -> ex
-                .accessDeniedHandler((request, response, exception) ->
-                    response.setStatus(403)))
-            .authorizeHttpRequests(auth ->
-                auth.anyRequest().authenticated())
-            .httpBasic(Customizer.withDefaults());
-
-        return http.build();
+        return http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth ->
+                    auth.anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .build();
     }
 }
