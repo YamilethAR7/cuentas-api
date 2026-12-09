@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import cuentas_api.service.NumeroCuentasService;
+import mx.taller.cuentas_api.exception.RecursoNoEncontradoException;
 import mx.taller.cuentas_api.exception.ReglaNegocioException;
 import mx.taller.cuentas_api.model.Cuenta;
 import mx.taller.cuentas_api.repository.CuentaRepository;
@@ -38,7 +39,7 @@ public class CuentaServiceImpl implements CuentaService {
     @Override
     public Cuenta consultar(Long id) {
         return repository.findById(id).orElseThrow(
-            () -> new java.util.NoSuchElementException(
+            () -> new RecursoNoEncontradoException(
                 "Cuenta no encontrada: " + id
             )
         );
