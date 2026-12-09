@@ -25,7 +25,7 @@ import mx.taller.cuentas_api.service.CuentaService;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CuentaResource {
-
+//htpp(Front end) llama inyeccion  cuentaserviceimpl @service public oper(ASO/APPX) -> inyecto @repository cuentainmemoryrepo(BDD)//
     private final CuentaService cuentaService;
 
     public CuentaResource(CuentaService cuentaService) {
