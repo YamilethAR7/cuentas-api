@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import mx.taller.cuentas_api.model.Cuenta;
@@ -27,5 +28,11 @@ public class CuentaResource {
     @GET
     public List<Cuenta> listar() {
         return cuentaService.listar();
+    }
+
+    @GET
+    @Path("/{id}")
+    public Cuenta consultar(@PathParam("id") Long id) {
+        return cuentaService.consultar(id);
     }
 }
