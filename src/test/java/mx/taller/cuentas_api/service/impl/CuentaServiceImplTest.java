@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import cuentas_api.service.impl.NumeroCuentaServiceImpl;
@@ -82,5 +83,22 @@ void debeActualizarTitular() {
     assertEquals("Ana García", actualizada.getTitular());
     assertEquals(creada.getId(), actualizada.getId());
     assertEquals(new BigDecimal("100.00"), actualizada.getSaldo());
+}
+@Test
+void debeCerrarCuentaSinSaldo() {
+
+    CuentaServiceImpl servicio = new CuentaServiceImpl(
+        new CuentaInMemoryRepository(),
+        new NumeroCuentaServiceImpl()
+    );
+
+    Cuenta creada = servicio.abrir(
+        "Ana López",
+        BigDecimal.ZERO
+    );
+
+    servicio.cerrar(creada.getId());
+
+    assertTrue(servicio.listar().isEmpty());
 }
 }
