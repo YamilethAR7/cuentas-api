@@ -1,5 +1,6 @@
 package mx.taller.cuentas_api.resource;
 
+import java.net.URI;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -38,8 +39,9 @@ public class CuentaResource {
 
     @GET
     @Path("/{id}")
-    public Cuenta consultar(@PathParam("id") Long id) {
-        return cuentaService.consultar(id);
+    public Response consultar(@PathParam("id") Long id) {
+        return Response.ok(cuentaService.consultar(id))
+                .build();
     }
 
     @POST
@@ -56,14 +58,16 @@ public class CuentaResource {
             dto.getSaldoInicial()
         );
 
-        return Response.status(Response.Status.CREATED)
+        return Response.created(
+                    URI.create("/cuentas/" + cuenta.getId())
+                )
                 .entity(cuenta)
                 .build();
     }
 
     @PUT
     @Path("/{id}")
-    public Cuenta actualizar(
+    public Response actualizarTitular(
             @PathParam("id") Long id,
             CuentaRequestDto dto) {
 
@@ -73,10 +77,12 @@ public class CuentaResource {
             );
         }
 
-        return cuentaService.actualizarTitular(
+        Cuenta cuenta = cuentaService.actualizarTitular(
             id,
             dto.getTitular()
         );
+
+        return Response.ok(cuenta).build();
     }
 
     @DELETE
