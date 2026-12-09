@@ -61,5 +61,26 @@ void debeListarCuentas() {
     servicio.abrir("María García", new BigDecimal("200.00"));
 
     assertEquals(2, servicio.listar().size());
+}@Test
+void debeActualizarTitular() {
+
+    CuentaServiceImpl servicio = new CuentaServiceImpl(
+        new CuentaInMemoryRepository(),
+        new NumeroCuentaServiceImpl()
+    );
+
+    Cuenta creada = servicio.abrir(
+        "Ana López",
+        new BigDecimal("100.00")
+    );
+
+    Cuenta actualizada = servicio.actualizarTitular(
+        creada.getId(),
+        "Ana García"
+    );
+
+    assertEquals("Ana García", actualizada.getTitular());
+    assertEquals(creada.getId(), actualizada.getId());
+    assertEquals(new BigDecimal("100.00"), actualizada.getSaldo());
 }
 }
