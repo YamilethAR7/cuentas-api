@@ -1,11 +1,15 @@
 package mx.taller.cuentas_api.resource;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import mx.taller.cuentas_api.model.Cuenta;
 import mx.taller.cuentas_api.service.CuentaService;
 
 @Component
@@ -18,5 +22,10 @@ public class CuentaResource {
 
     public CuentaResource(CuentaService cuentaService) {
         this.cuentaService = cuentaService;
+    }
+
+    @GET
+    public List<Cuenta> listar() {
+        return cuentaService.listar();
     }
 }
