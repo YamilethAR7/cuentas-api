@@ -48,10 +48,12 @@ public List<Cuenta> listar() {
     return repository.findAll();
 }
 
-    @Override
-    public Cuenta actualizarTitular(Long id, String titular) {
-        throw new UnsupportedOperationException("Pendiente: actualizarTitular");
-    }
+   @Override
+public Cuenta actualizarTitular(Long id, String titular) {
+    Cuenta cuenta = consultar(id);
+    cuenta.actualizarTitular(titular);
+    return repository.save(cuenta);
+}
 
     @Override
     public void cerrar(Long id) {
