@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import cuentas_api.service.impl.NumeroCuentaServiceImpl;
+import mx.taller.cuentas_api.exception.RecursoNoEncontradoException;
 import mx.taller.cuentas_api.exception.ReglaNegocioException;
 import mx.taller.cuentas_api.model.Cuenta;
 import mx.taller.cuentas_api.repository.CuentaInMemoryRepository;
@@ -127,5 +128,19 @@ class CuentaServiceImplTest {
         );
 
         assertEquals(1, servicio.listar().size());
+    }
+
+    @Test
+    void noDebeConsultarCuentaInexistente() {
+
+        CuentaServiceImpl servicio = new CuentaServiceImpl(
+            new CuentaInMemoryRepository(),
+            new NumeroCuentaServiceImpl()
+        );
+
+        assertThrows(
+            RecursoNoEncontradoException.class,
+            () -> servicio.consultar(999L)
+        );
     }
 }
