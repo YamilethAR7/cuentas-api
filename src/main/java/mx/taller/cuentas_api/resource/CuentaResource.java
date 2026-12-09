@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -57,5 +58,23 @@ public class CuentaResource {
         return Response.status(Response.Status.CREATED)
                 .entity(cuenta)
                 .build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    public Cuenta actualizar(
+            @PathParam("id") Long id,
+            CuentaRequestDto dto) {
+
+        if (dto == null) {
+            throw new DatoInvalidoException(
+                "El titular es obligatorio"
+            );
+        }
+
+        return cuentaService.actualizarTitular(
+            id,
+            dto.getTitular()
+        );
     }
 }
