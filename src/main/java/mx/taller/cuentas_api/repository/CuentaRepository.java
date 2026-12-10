@@ -3,15 +3,15 @@ package mx.taller.cuentas_api.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import mx.taller.cuentas_api.model.Cuenta;
 
-public interface CuentaRepository {
 
-    Cuenta save(Cuenta cuenta);
 
-    Optional<Cuenta> findById(Long id);
+public interface CuentaRepository extends JpaRepository<Cuenta, Long> {
 
-    List<Cuenta> findAll();
+    Optional<Cuenta> findByNumero(String numero);
 
-    void deleteById(Long id);
+    List<Cuenta> findByTitularContainingIgnoreCase(String titular);
 }

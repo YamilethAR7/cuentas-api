@@ -1,146 +1,138 @@
 package mx.taller.cuentas_api.service.impl;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import org.junit.jupiter.api.Test;
 
 import cuentas_api.service.impl.NumeroCuentaServiceImpl;
 import mx.taller.cuentas_api.exception.RecursoNoEncontradoException;
 import mx.taller.cuentas_api.exception.ReglaNegocioException;
 import mx.taller.cuentas_api.model.Cuenta;
-import mx.taller.cuentas_api.repository.CuentaInMemoryRepository;
+import mx.taller.cuentas_api.repository.CuentaRepository;
 
 class CuentaServiceImplTest {
 
+    private CuentaRepository repositorioMock() {
+        CuentaRepository repository = mock(CuentaRepository.class);
+
+        when(repository.save(any(Cuenta.class))).thenAnswer(invocation -> {
+            Cuenta cuenta = invocation.getArgument(0);
+            if (cuenta.getId() == null) {
+                cuenta.setId(1L);
+            }
+            return cuenta;
+        });
+
+        return repository;
+    }
+
     @Test
     void debeAbrirCuenta() {
+        CuentaRepository repository = repositorioMock();
+        CuentaServiceImpl servicio =
+                new CuentaServiceImpl(repository, new NumeroCuentaServiceImpl());
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
+        Cuenta cuenta = servicio.abrir("Ana López", new BigDecimal("100.00"));
 
-        Cuenta cuenta = servicio.abrir(
-            "Ana López",
-            new BigDecimal("100.00")
-        );
-
-        assertNotNull(cuenta);
         assertNotNull(cuenta.getId());
         assertEquals("Ana López", cuenta.getTitular());
         assertEquals(new BigDecimal("100.00"), cuenta.getSaldo());
+        verify(repository).save(any(Cuenta.class));
     }
 
     @Test
     void debeConsultarCuenta() {
+        CuentaRepository repository = repositorioMock();
+        Cuenta cuenta = new Cuenta("100000001", "Ana López", new BigDecimal("100.00"));
+        cuenta.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(cuenta));
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
+        Cuenta encontrada = new CuentaServiceImpl(
+                repository, new NumeroCuentaServiceImpl()).consultar(1L);
 
-        Cuenta creada = servicio.abrir(
-            "Ana López",
-            new BigDecimal("100.00")
-        );
-
-        Cuenta encontrada = servicio.consultar(creada.getId());
-
-        assertEquals(creada.getId(), encontrada.getId());
+        assertEquals(1L, encontrada.getId());
         assertEquals("Ana López", encontrada.getTitular());
     }
 
     @Test
     void debeListarCuentas() {
+        CuentaRepository repository = repositorioMock();
+        when(repository.findAll()).thenReturn(List.of(
+                new Cuenta("100000001", "Ana López", new BigDecimal("100.00")),
+                new Cuenta("100000002", "María García", new BigDecimal("200.00"))
+        ));
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
+        List<Cuenta> cuentas = new CuentaServiceImpl(
+                repository, new NumeroCuentaServiceImpl()).listar();
 
-        servicio.abrir("Ana López", new BigDecimal("100.00"));
-        servicio.abrir("María García", new BigDecimal("200.00"));
-
-        assertEquals(2, servicio.listar().size());
+        assertEquals(2, cuentas.size());
     }
 
     @Test
     void debeActualizarTitular() {
+        CuentaRepository repository = repositorioMock();
+        Cuenta cuenta = new Cuenta("100000001", "Ana López", new BigDecimal("100.00"));
+        cuenta.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(cuenta));
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
-
-        Cuenta creada = servicio.abrir(
-            "Ana López",
-            new BigDecimal("100.00")
-        );
-
-        Cuenta actualizada = servicio.actualizarTitular(
-            creada.getId(),
-            "Ana García"
-        );
+        Cuenta actualizada = new CuentaServiceImpl(
+                repository, new NumeroCuentaServiceImpl())
+                .actualizarTitular(1L, "Ana García");
 
         assertEquals("Ana García", actualizada.getTitular());
-        assertEquals(creada.getId(), actualizada.getId());
         assertEquals(new BigDecimal("100.00"), actualizada.getSaldo());
+        verify(repository).save(cuenta);
     }
 
     @Test
     void debeCerrarCuentaSinSaldo() {
+        CuentaRepository repository = repositorioMock();
+        Cuenta cuenta = new Cuenta("100000001", "Ana López", BigDecimal.ZERO);
+        cuenta.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(cuenta));
 
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
+        new CuentaServiceImpl(repository, new NumeroCuentaServiceImpl()).cerrar(1L);
 
-        Cuenta creada = servicio.abrir(
-            "Ana López",
-            BigDecimal.ZERO
-        );
-
-        servicio.cerrar(creada.getId());
-
-        assertTrue(servicio.listar().isEmpty());
+        verify(repository).deleteById(1L);
     }
 
     @Test
     void noDebeCerrarCuentaConSaldo() {
-
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
-
-        Cuenta cuenta = servicio.abrir(
-            "Ana López",
-            new BigDecimal("500.00")
-        );
+        CuentaRepository repository = repositorioMock();
+        Cuenta cuenta = new Cuenta("100000001", "Ana López", new BigDecimal("500.00"));
+        cuenta.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(cuenta));
 
         assertThrows(
-            ReglaNegocioException.class,
-            () -> servicio.cerrar(cuenta.getId())
+                ReglaNegocioException.class,
+                () -> new CuentaServiceImpl(repository, new NumeroCuentaServiceImpl())
+                        .cerrar(1L)
         );
 
-        assertEquals(1, servicio.listar().size());
+        verify(repository, never()).deleteById(1L);
     }
 
     @Test
     void noDebeConsultarCuentaInexistente() {
-
-        CuentaServiceImpl servicio = new CuentaServiceImpl(
-            new CuentaInMemoryRepository(),
-            new NumeroCuentaServiceImpl()
-        );
+        CuentaRepository repository = repositorioMock();
+        when(repository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(
-            RecursoNoEncontradoException.class,
-            () -> servicio.consultar(999L)
+                RecursoNoEncontradoException.class,
+                () -> new CuentaServiceImpl(repository, new NumeroCuentaServiceImpl())
+                        .consultar(999L)
         );
     }
 }
