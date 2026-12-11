@@ -1,0 +1,50 @@
+package mx.taller.cuentas_api.service.impl;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import mx.taller.cuentas_api.model.Tarjeta;
+import mx.taller.cuentas_api.repository.TarjetaRepository;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class TarjetaServiceImplTest {
+
+    @Mock
+    private TarjetaRepository repository;
+
+    @InjectMocks
+    private TarjetaServiceImpl service;
+
+    @Test
+    void crearTarjetaCorrectamente() {
+
+        when(repository.save(any(Tarjeta.class)))
+                .thenAnswer(invocation -> {
+                    Tarjeta tarjeta = invocation.getArgument(0);
+                    tarjeta.setId(1L);
+                    return tarjeta;
+                });
+
+        Tarjeta resultado = service.crear(
+                "4000123412341234",
+                "CREDITO",
+                new BigDecimal("5000.00"));
+
+        assertNotNull(resultado);
+        assertEquals(1L, resultado.getId());
+        assertEquals("4000123412341234", resultado.getNumero());
+        assertEquals("CREDITO", resultado.getTipo());
+        assertEquals(new BigDecimal("5000.00"), resultado.getLimite());
+
+        verify(repository).save(any(Tarjeta.class));
+    }
+}
