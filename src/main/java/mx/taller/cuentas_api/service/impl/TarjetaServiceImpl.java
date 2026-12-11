@@ -20,7 +20,8 @@ public class TarjetaServiceImpl implements TarjetaService {
 
     @Override
     public Tarjeta crear(String numero, String tipo, BigDecimal limite) {
-        return null;
+        Tarjeta tarjeta = new Tarjeta(numero, tipo, limite);
+        return repository.save(tarjeta);
     }
 
     @Override
