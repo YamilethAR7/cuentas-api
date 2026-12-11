@@ -8,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.model.Tarjeta;
 import mx.taller.cuentas_api.repository.TarjetaRepository;
 
@@ -46,5 +47,17 @@ class TarjetaServiceImplTest {
         assertEquals(new BigDecimal("5000.00"), resultado.getLimite());
 
         verify(repository).save(any(Tarjeta.class));
+    }
+
+    @Test
+    void crearTarjetaConLimiteCero() {
+
+        assertThrows(DatoInvalidoException.class, () ->
+                service.crear(
+                        "4000123412341234",
+                        "CREDITO",
+                        BigDecimal.ZERO));
+
+        verify(repository, never()).save(any(Tarjeta.class));
     }
 }
