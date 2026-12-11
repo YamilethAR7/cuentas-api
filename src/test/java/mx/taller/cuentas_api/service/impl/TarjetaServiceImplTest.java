@@ -1,6 +1,7 @@
 package mx.taller.cuentas_api.service.impl;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -59,5 +60,27 @@ class TarjetaServiceImplTest {
                         BigDecimal.ZERO));
 
         verify(repository, never()).save(any(Tarjeta.class));
+    }
+
+    @Test
+    void buscarTarjetaPorIdCorrectamente() {
+
+        Tarjeta tarjeta = new Tarjeta(
+                "4000123412341234",
+                "CREDITO",
+                new BigDecimal("5000.00"));
+
+        tarjeta.setId(1L);
+
+        when(repository.findById(1L))
+                .thenReturn(Optional.of(tarjeta));
+
+        Tarjeta resultado = service.buscarPorId(1L);
+
+        assertNotNull(resultado);
+        assertSame(tarjeta, resultado);
+        assertEquals(1L, resultado.getId());
+
+        verify(repository).findById(1L);
     }
 }
