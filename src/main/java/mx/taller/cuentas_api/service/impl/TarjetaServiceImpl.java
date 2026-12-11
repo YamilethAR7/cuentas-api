@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import mx.taller.cuentas_api.exception.DatoInvalidoException;
 import mx.taller.cuentas_api.model.Tarjeta;
 import mx.taller.cuentas_api.repository.TarjetaRepository;
 import mx.taller.cuentas_api.service.TarjetaService;
@@ -20,6 +21,12 @@ public class TarjetaServiceImpl implements TarjetaService {
 
     @Override
     public Tarjeta crear(String numero, String tipo, BigDecimal limite) {
+
+        if (limite == null || limite.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new DatoInvalidoException(
+                    "El limite debe ser mayor que cero");
+        }
+
         Tarjeta tarjeta = new Tarjeta(numero, tipo, limite);
         return repository.save(tarjeta);
     }
