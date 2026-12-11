@@ -33,7 +33,7 @@ public class TarjetaServiceImpl implements TarjetaService {
 
     @Override
     public Tarjeta buscarPorId(Long id) {
-        return null;
+        return repository.findById(id).orElse(null);
     }
 
     @Override
