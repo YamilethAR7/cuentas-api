@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import mx.taller.cuentas_api.exception.DatoInvalidoException;
+import mx.taller.cuentas_api.exception.TarjetaNoEncontradaException;
 import mx.taller.cuentas_api.model.Tarjeta;
 import mx.taller.cuentas_api.repository.TarjetaRepository;
 
@@ -82,5 +83,17 @@ class TarjetaServiceImplTest {
         assertEquals(1L, resultado.getId());
 
         verify(repository).findById(1L);
+    }
+
+    @Test
+    void buscarTarjetaPorIdNoEncontrada() {
+
+        when(repository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(TarjetaNoEncontradaException.class,
+                () -> service.buscarPorId(99L));
+
+        verify(repository).findById(99L);
     }
 }
